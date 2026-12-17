@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.5
 
 - Meta retired `muse-spark-1.3-contributor` and `muse-spark-1.2-contributor`, so the `contributor` alias is gone. The new `ember` alias selects `muse-ember-1.1`. A `MUSE_CC_MODEL=contributor` or `--model contributor` is now passed to Muse as is and fails there; switch it to `ember` or a full catalog id.
 
