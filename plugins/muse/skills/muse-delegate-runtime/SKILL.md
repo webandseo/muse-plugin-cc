@@ -17,7 +17,7 @@ Execution rules:
 - Do not call `check`, `review`, `critique`, `runs`, `show`, or `stop` from `muse:muse-delegate`.
 - Use `run` for every delegate request, including diagnosis, planning, research, and explicit fix requests.
 - Leave `--effort` unset unless the user explicitly requests a specific effort.
-- Leave model unset by default. Add `--model` only when the user explicitly asks for one. Without `--model` the bridge uses `MUSE_CC_MODEL`, or else `spark` (`muse-spark-1.3`), never Muse's contributor default.
+- Leave model unset by default. Add `--model` only when the user explicitly asks for one. Without `--model` the bridge uses `MUSE_CC_MODEL`, or else `spark` (`muse-spark-1.3`), never Muse's own catalog default.
 - Default to a write-capable Muse run by adding `--write` unless the user explicitly asks for read-only behavior or only wants review, diagnosis, or research without edits.
 
 Command selection:
@@ -32,7 +32,7 @@ Command selection:
 - `--resume`: always use `run --resume-last`, even if the request text is ambiguous.
 - `--fresh`: always use a fresh `run`, even if the request sounds like a follow-up.
 - `--effort`: accepted values are `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`, `ultra`.
-- `--model`: real ids (`muse-spark-1.3`, `muse-spark-1.3-contributor`, `muse-spark-1.2`) or the aliases `spark`, `contributor`, `spark-1.2`.
+- `--model`: real ids (`muse-spark-1.3`, `muse-ember-1.1`, `muse-spark-1.2`) or the aliases `spark`, `ember`, `spark-1.2`.
 - `--worktree [--worktree-base <ref>]`: run in an isolated git worktree; requires `--write`, not combinable with `--resume-last`. Pass it through, or add it when the user asks for isolation.
 - `--image <path>`: attach an image; pass it through unchanged.
 - `run --resume-last`: internal helper for "keep going", "resume", "apply the top fix", or "dig deeper" after a previous delegate run. It continues the same Muse session id, so Muse keeps its prior context.

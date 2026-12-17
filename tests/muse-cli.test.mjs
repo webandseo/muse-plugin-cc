@@ -28,22 +28,23 @@ import {
 
 test("normalizeRequestedModel expands aliases and passes real ids through", () => {
   assert.equal(normalizeRequestedModel("spark"), "muse-spark-1.3");
-  assert.equal(normalizeRequestedModel("Contributor"), "muse-spark-1.3-contributor");
+  assert.equal(normalizeRequestedModel("Ember"), "muse-ember-1.1");
+  assert.equal(normalizeRequestedModel("contributor"), "contributor", "the retired contributor alias is gone");
   assert.equal(normalizeRequestedModel("muse-spark-1.2"), "muse-spark-1.2");
   assert.equal(normalizeRequestedModel("  "), null);
   assert.equal(normalizeRequestedModel(undefined), null);
 });
 
 test("resolveModelSelection prefers --model, then MUSE_CC_MODEL, then the spark default", () => {
-  assert.deepEqual(resolveModelSelection("contributor", { MUSE_CC_MODEL: "spark-1.2" }), {
-    model: "muse-spark-1.3-contributor",
+  assert.deepEqual(resolveModelSelection("ember", { MUSE_CC_MODEL: "spark-1.2" }), {
+    model: "muse-ember-1.1",
     source: "flag",
-    requested: "contributor"
+    requested: "ember"
   });
-  assert.deepEqual(resolveModelSelection(null, { MUSE_CC_MODEL: "contributor" }), {
-    model: "muse-spark-1.3-contributor",
+  assert.deepEqual(resolveModelSelection(null, { MUSE_CC_MODEL: "ember" }), {
+    model: "muse-ember-1.1",
     source: "env",
-    requested: "contributor"
+    requested: "ember"
   });
   assert.deepEqual(resolveModelSelection(undefined, { MUSE_CC_MODEL: " muse-spark-9 " }), {
     model: "muse-spark-9",
@@ -58,7 +59,7 @@ test("resolveModelSelection prefers --model, then MUSE_CC_MODEL, then the spark 
   assert.equal(resolveModelSelection(null, {}).model, "muse-spark-1.3");
 });
 
-test("runHeadlessAgent always names a model so Muse's contributor default is never implied", async () => {
+test("runHeadlessAgent always names a model so Muse's own default is never implied", async () => {
   const binDir = makeTempDir();
   const fake = installFakeMuse(binDir);
   const cwd = makeTempDir();
@@ -68,8 +69,8 @@ test("runHeadlessAgent always names a model so Muse's contributor default is nev
   const byDefault = await runHeadlessAgent(cwd, { prompt: "check the thing", env });
   assert.equal(byDefault.args[byDefault.args.indexOf("--model") + 1], "muse-spark-1.3");
 
-  const fromEnv = await runHeadlessAgent(cwd, { prompt: "check the thing", env: { ...env, MUSE_CC_MODEL: "contributor" } });
-  assert.equal(fromEnv.args[fromEnv.args.indexOf("--model") + 1], "muse-spark-1.3-contributor");
+  const fromEnv = await runHeadlessAgent(cwd, { prompt: "check the thing", env: { ...env, MUSE_CC_MODEL: "ember" } });
+  assert.equal(fromEnv.args[fromEnv.args.indexOf("--model") + 1], "muse-ember-1.1");
 });
 
 test("readModelCatalog reads Muse's cached catalog and skips hidden rows", () => {

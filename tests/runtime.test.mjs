@@ -215,6 +215,8 @@ test("check reports ready with the fake muse and auth file", () => {
   assert.deepEqual(payload.models.available, ["muse-spark-1.3", "muse-spark-1.3-contributor"], "hidden rows are excluded");
   assert.match(payload.models.note, /product improvement/);
   assert.equal(payload.models.aliases.spark, "muse-spark-1.3");
+  assert.equal(payload.models.aliases.ember, "muse-ember-1.1");
+  assert.equal(payload.models.aliases.contributor, undefined, "the retired contributor alias is gone");
 });
 
 test("check reports the Windows sandbox state and the opt-out env passes --disable-sandbox", { skip: process.platform !== "win32" }, () => {
@@ -377,10 +379,10 @@ test("MUSE_CC_MODEL takes aliases or full ids, and --model still wins", () => {
     const argv = lastExecArgv(fakeLog);
     return argv[argv.indexOf("--model") + 1];
   };
-  assert.equal(modelOf(["review"], { MUSE_CC_MODEL: "contributor" }), "muse-spark-1.3-contributor");
-  assert.equal(modelOf(["run", "--write", "make the change"], { MUSE_CC_MODEL: "contributor" }), "muse-spark-1.3-contributor");
+  assert.equal(modelOf(["review"], { MUSE_CC_MODEL: "ember" }), "muse-ember-1.1");
+  assert.equal(modelOf(["run", "--write", "make the change"], { MUSE_CC_MODEL: "ember" }), "muse-ember-1.1");
   assert.equal(modelOf(["review"], { MUSE_CC_MODEL: "muse-spark-1.2" }), "muse-spark-1.2", "full ids pass through");
-  assert.equal(modelOf(["review", "--model", "spark"], { MUSE_CC_MODEL: "contributor" }), "muse-spark-1.3", "--model beats MUSE_CC_MODEL");
+  assert.equal(modelOf(["review", "--model", "spark"], { MUSE_CC_MODEL: "ember" }), "muse-spark-1.3", "--model beats MUSE_CC_MODEL");
 });
 
 test("check reports which model the plugin will use and why", () => {
@@ -392,13 +394,16 @@ test("check reports which model the plugin will use and why", () => {
   const text = bridge(["check"], repo, env).stdout;
   assert.match(text, /- model: muse-spark-1\.3 \(plugin default/);
 
-  const fromEnv = JSON.parse(bridge(["check", "--json"], repo, { ...env, MUSE_CC_MODEL: "contributor" }).stdout);
-  assert.equal(fromEnv.models.selected.id, "muse-spark-1.3-contributor");
+  const fromEnv = JSON.parse(bridge(["check", "--json"], repo, { ...env, MUSE_CC_MODEL: "ember" }).stdout);
+  assert.equal(fromEnv.models.selected.id, "muse-ember-1.1");
   assert.equal(fromEnv.models.selected.source, "env");
-  assert.match(fromEnv.models.selected.detail, /MUSE_CC_MODEL=contributor/);
-  assert.match(fromEnv.models.selected.detail, /product improvement/, "the catalog note follows the selected model");
+  assert.match(fromEnv.models.selected.detail, /MUSE_CC_MODEL=ember/);
+  assert.equal(fromEnv.models.selected.note, null, "a model without a catalog note gets none");
 
-  const fromFlag = bridge(["check", "--json", "--probe", "--model", "spark-1.2"], repo, { ...env, MUSE_CC_MODEL: "contributor" });
+  const noted = JSON.parse(bridge(["check", "--json"], repo, { ...env, MUSE_CC_MODEL: "muse-spark-1.3-contributor" }).stdout);
+  assert.match(noted.models.selected.detail, /product improvement/, "the catalog note follows the selected model");
+
+  const fromFlag = bridge(["check", "--json", "--probe", "--model", "spark-1.2"], repo, { ...env, MUSE_CC_MODEL: "ember" });
   assert.equal(fromFlag.status, 0, fromFlag.stderr);
   const flagPayload = JSON.parse(fromFlag.stdout);
   assert.equal(flagPayload.models.selected.id, "muse-spark-1.2");
@@ -1096,13 +1101,13 @@ test("transfer forwards --model and --effort to the native import", () => {
 test("transfer forwards --model and --effort to the condensed fallback too", () => {
   const { repo, env, home, fakeLog } = setup({ scenario: "native-transfer-fails" });
   const sessionPath = writeClaudeTranscript(home);
-  const result = bridge(["transfer", "--source", sessionPath, "--model", "contributor", "--effort", "medium", "--json"], repo, env);
+  const result = bridge(["transfer", "--source", sessionPath, "--model", "ember", "--effort", "medium", "--json"], repo, env);
   assert.equal(result.status, 0, `${result.stderr}\n${result.stdout}`);
   assert.equal(JSON.parse(result.stdout).mode, "condensed");
   const argvs = execArgvs(fakeLog);
   assert.equal(argvs.length, 2, "the native attempt, then the condensed fallback");
   for (const argv of argvs) {
-    assert.equal(argv[argv.indexOf("--model") + 1], "muse-spark-1.3-contributor", argv.join(" "));
+    assert.equal(argv[argv.indexOf("--model") + 1], "muse-ember-1.1", argv.join(" "));
     assert.equal(argv[argv.indexOf("--reasoning-effort") + 1], "medium", argv.join(" "));
   }
 });
