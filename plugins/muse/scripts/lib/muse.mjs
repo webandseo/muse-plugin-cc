@@ -17,13 +17,13 @@ const DEFAULT_BINARY = "muse";
 export const BINARY_ENV = "MUSE_BINARY";
 export const API_KEY_ENV = "META_API_KEY";
 
-// Short names for the models in Muse's catalog. `contributor` is Meta's
-// default and its catalog entry says content "may be used for product
-// improvement"; `spark` is the same model without that.
+// Short names for the models in Muse's catalog. Meta retired the
+// `-contributor` models (content "may be used for product improvement"), so
+// the old `contributor` alias is gone and `ember` takes its place.
 export const MODEL_ALIASES = new Map([
   ["spark", "muse-spark-1.3"],
   ["spark-1.3", "muse-spark-1.3"],
-  ["contributor", "muse-spark-1.3-contributor"],
+  ["ember", "muse-ember-1.1"],
   ["spark-1.2", "muse-spark-1.2"]
 ]);
 
@@ -38,8 +38,8 @@ export function normalizeRequestedModel(model) {
   return MODEL_ALIASES.get(normalized.toLowerCase()) ?? normalized;
 }
 
-// Without --model, `muse exec` runs its catalog default, the contributor
-// model. The bridge always names a model so that one is only used on request.
+// Without --model, `muse exec` runs its catalog default. The bridge always
+// names a model so that Muse's default is only used on request.
 export const MODEL_ENV = "MUSE_CC_MODEL";
 export const DEFAULT_MODEL_ALIAS = "spark";
 

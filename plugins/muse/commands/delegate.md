@@ -1,6 +1,6 @@
 ---
 description: Delegate investigation, an explicit fix request, or follow-up work to the Muse Code delegate subagent
-argument-hint: "[--background|--wait] [--resume|--fresh] [--worktree] [--image <path>] [--model <model|spark|contributor>] [--effort <none|minimal|low|medium|high|xhigh|max|ultra>] [what Muse should investigate, solve, or continue]"
+argument-hint: "[--background|--wait] [--resume|--fresh] [--worktree] [--image <path>] [--model <model|spark|ember>] [--effort <none|minimal|low|medium|high|xhigh|max|ultra>] [what Muse should investigate, solve, or continue]"
 allowed-tools: Bash(node:*), AskUserQuestion, Agent
 ---
 
@@ -18,7 +18,7 @@ Execution mode:
 - If neither flag is present, default to foreground.
 - Prefer bridge `--background` for long or open-ended work so the run records both `bridgePid` (Node worker) and `agentPid` (muse child).
 - `--background` and `--wait` are execution flags for Claude Code, not part of the natural-language task text. Never forward `--wait` to `run`; the bridge does not accept it. `--background` is the only one the bridge supports, as `run --background` (queue a detached worker, return the run id at once).
-- `--model` and `--effort` are runtime-selection flags. Preserve them for the forwarded `run` call, but do not treat them as part of the natural-language task text. Model aliases: `spark` → `muse-spark-1.3`, `contributor` → `muse-spark-1.3-contributor`.
+- `--model` and `--effort` are runtime-selection flags. Preserve them for the forwarded `run` call, but do not treat them as part of the natural-language task text. Model aliases: `spark` → `muse-spark-1.3`, `ember` → `muse-ember-1.1`, `spark-1.2` → `muse-spark-1.2`.
 - `--worktree` makes Muse work in an isolated git worktree (branch `muse/session-<id>` under `.muse/worktrees/`) instead of the live checkout; the result reports the worktree path and how to diff, merge, or discard it. Preserve it for the forwarded `run` call. Also add it when the user asks for the work to be done "in a worktree", "on a branch", "in isolation", or "without touching my working tree".
 - `--image <path>` attaches a screenshot or image to the request (Muse's `--image`). Preserve it for the forwarded `run` call.
 - If the request includes `--resume`, do not ask whether to continue. The user already chose.
@@ -47,7 +47,7 @@ Operating rules:
 - Do not paraphrase, summarize, rewrite, or add commentary before or after it.
 - Do not ask the subagent to inspect files, monitor progress, poll `/muse:runs`, fetch `/muse:show`, call `/muse:stop`, summarize output, or do follow-up work of its own.
 - Leave `--effort` unset unless the user explicitly asks for a specific reasoning effort.
-- Leave the model unset unless the user explicitly asks for one. Without `--model` the bridge uses `MUSE_CC_MODEL`, or else `spark` (`muse-spark-1.3`), never Muse's contributor default.
+- Leave the model unset unless the user explicitly asks for one. Without `--model` the bridge uses `MUSE_CC_MODEL`, or else `spark` (`muse-spark-1.3`), never Muse's own catalog default.
 - Leave `--resume` and `--fresh` in the forwarded request. The subagent handles that routing when it builds the `run` command.
 - If the helper reports that Muse is missing or unauthenticated, stop and tell the user to run `/muse:check`.
 - If the user did not supply a request, ask what Muse should investigate or fix.
